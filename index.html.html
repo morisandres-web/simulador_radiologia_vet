@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Física Radiográfica Veterinaria — MVP</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra superior del laboratorio virtual -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-badge" aria-hidden="true">Rx</div>
+        <div>
+          <h1>Simulador de Física Radiográfica Veterinaria</h1>
+          <p class="subtitle">Estudio educativo interactivo: relación kV, mA, tiempo (s) y mAs en tórax canino · Versión 0</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-open-physics" type="button" class="btn-secondary">
+          Guía: kV vs mAs
+        </button>
+        <button id="btn-open-matrix" type="button" class="btn-secondary">
+          Matriz del simulador
+        </button>
+        <button id="btn-reset" type="button" class="btn-ghost" title="Reiniciar estudio y bienestar de Aurora">
+          Reiniciar estudio
+        </button>
+      </div>
+    </header>
+
+    <!-- Espacio principal dividido en 4 zonas -->
+    <main class="workspace-grid">
+      <!-- Columna izquierda: Zona 1 (Paciente) + Zona 2 (Consola) -->
+      <div class="left-column">
+        <!-- ZONA 1: PACIENTE -->
+        <section class="card zone-patient" aria-labelledby="zone1-title">
+          <div class="zone-header">
+            <span class="zone-tag">ZONA 1</span>
+            <h2 id="zone1-title">Paciente</h2>
+          </div>
+
+          <div class="patient-profile">
+            <div class="patient-photo-wrap">
+              <img src="assets/aurora.png" alt="Fotografía ilustrativa de Aurora, canina mestiza de 5 años" class="patient-photo" />
+              <span class="patient-status-pill">Sana</span>
+            </div>
+
+            <div class="patient-details">
+              <div class="patient-name-row">
+                <h3>Aurora</h3>
+                <span class="patient-species">Canina · Mestiza</span>
+              </div>
+
+              <dl class="patient-facts">
+                <div>
+                  <dt>Edad</dt>
+                  <dd>5 años</dd>
+                </div>
+                <div>
+                  <dt>Peso</dt>
+                  <dd>18 kg</dd>
+                </div>
+                <div>
+                  <dt>Condición</dt>
+                  <dd>Normal</dd>
+                </div>
+                <div>
+                  <dt>Temperamento</dt>
+                  <dd>Tranquila</dd>
+                </div>
+              </dl>
+
+              <div class="study-chip">
+                <strong>Estudio:</strong> Tórax · Laterolateral derecha
+              </div>
+            </div>
+          </div>
+
+          <!-- Indicador de bienestar (gamificación) -->
+          <div class="wellbeing-box" aria-live="polite">
+            <div class="wellbeing-header">
+              <span class="wellbeing-title">Bienestar de Aurora</span>
+              <span id="wellbeing-value" class="wellbeing-score">😀 100 %</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="wellbeing-bar-track">
+              <div id="wellbeing-bar" class="progress-fill wellbeing-high" style="width: 100%;"></div>
+            </div>
+            <p id="wellbeing-note" class="wellbeing-note">
+              Tranquila y cómoda. Cada exposición prolonga el estudio; optimiza tus ajustes.
+            </p>
+          </div>
+        </section>
+
+        <!-- ZONA 2: CONSOLA RADIOGRÁFICA -->
+        <section class="card zone-console" aria-labelledby="zone2-title">
+          <div class="zone-header">
+            <span class="zone-tag">ZONA 2</span>
+            <h2 id="zone2-title">Consola Radiográfica</h2>
+          </div>
+
+          <div class="console-controls">
+            <!-- Control kV -->
+            <div class="control-group">
+              <div class="control-top">
+                <label for="slider-kv" class="control-label">
+                  <span class="param-symbol">kV</span>
+                  <span class="param-desc">Kilovoltaje (energía del haz)</span>
+                </label>
+                <div class="control-readout">
+                  <button type="button" class="step-btn" data-target="kv" data-delta="-1" aria-label="Disminuir kV">−</button>
+                  <span id="value-kv" class="numeric-display">60 kV</span>
+                  <button type="button" class="step-btn" data-target="kv" data-delta="1" aria-label="Aumentar kV">+</button>
+                </div>
+              </div>
+              <input id="slider-kv" type="range" min="0" max="300" step="1" value="60" class="console-slider slider-kv" />
+              <div class="range-bounds">
+                <span>0</span>
+                <span>150</span>
+                <span>300 kV</span>
+              </div>
+            </div>
+
+            <!-- Control mA -->
+            <div class="control-group">
+              <div class="control-top">
+                <label for="slider-ma" class="control-label">
+                  <span class="param-symbol">mA</span>
+                  <span class="param-desc">Miliamperaje (corriente)</span>
+                </label>
+                <div class="control-readout">
+                  <button type="button" class="step-btn" data-target="ma" data-delta="-10" aria-label="Disminuir mA">−</button>
+                  <span id="value-ma" class="numeric-display">100 mA</span>
+                  <button type="button" class="step-btn" data-target="ma" data-delta="10" aria-label="Aumentar mA">+</button>
+                </div>
+              </div>
+              <input id="slider-ma" type="range" min="0" max="1500" step="1" value="100" class="console-slider slider-ma" />
+              <div class="range-bounds">
+                <span>0</span>
+                <span>750</span>
+                <span>1500 mA</span>
+              </div>
+            </div>
+
+            <!-- Control tiempo (s) -->
+            <div class="control-group">
+              <div class="control-top">
+                <label for="slider-time" class="control-label">
+                  <span class="param-symbol">s</span>
+                  <span class="param-desc">Tiempo de exposición</span>
+                </label>
+                <div class="control-readout">
+                  <button type="button" class="step-btn" data-target="time" data-delta="-0.01" aria-label="Disminuir segundos">−</button>
+                  <span id="value-time" class="numeric-display">0,03 s</span>
+                  <button type="button" class="step-btn" data-target="time" data-delta="0.01" aria-label="Aumentar segundos">+</button>
+                </div>
+              </div>
+              <input id="slider-time" type="range" min="0" max="1" step="0.01" value="0.03" class="console-slider slider-time" />
+              <div class="range-bounds">
+                <span>0,00</span>
+                <span>0,50</span>
+                <span>1,00 s</span>
+              </div>
+            </div>
+
+            <!-- Cálculo automático de mAs -->
+            <div class="mas-summary" aria-live="polite">
+              <div class="mas-formula-block">
+                <span class="mas-caption">mAs calculado (mA × s)</span>
+                <span id="mas-formula" class="mas-formula">100 mA × 0,03 s =</span>
+              </div>
+              <div id="value-mas" class="mas-result">3 mAs</div>
+            </div>
+
+            <!-- Botón DISPARAR -->
+            <button id="btn-fire" type="button" class="btn-fire">
+              <span class="fire-led" aria-hidden="true"></span>
+              <span>DISPARAR</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Columna central: ZONA 3 (Pantalla radiográfica) -->
+      <section class="card zone-viewer" aria-labelledby="zone3-title">
+        <div class="zone-header viewer-header">
+          <div class="zone-header-left">
+            <span class="zone-tag">ZONA 3</span>
+            <h2 id="zone3-title">Pantalla Radiográfica</h2>
+          </div>
+          <div id="viewer-badge" class="viewer-status-badge">En espera</div>
+        </div>
+
+        <div class="radiograph-stage" id="radiograph-stage">
+          <!-- Estado inicial vacío -->
+          <div id="viewer-empty" class="viewer-empty">
+            <div class="empty-reticle" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="8" y="12" width="48" height="40" rx="4" />
+                <path d="M20 32h24M32 20v24" stroke-dasharray="3 3" />
+                <circle cx="32" cy="32" r="10" />
+              </svg>
+            </div>
+            <h3>Pantalla radiográfica lista</h3>
+            <p>
+              Ajusta <strong>kV</strong>, <strong>mA</strong> y <strong>tiempo (s)</strong> en la consola y presiona
+              <strong>DISPARAR</strong> para obtener la radiografía de tórax de Aurora.
+            </p>
+          </div>
+
+          <!-- Animación de exposición y procesamiento (~10 segundos) -->
+          <div id="viewer-processing" class="viewer-processing hidden" aria-live="assertive">
+            <div id="exposure-flash" class="exposure-flash"></div>
+            <div class="processing-card">
+              <div class="xray-pulse-ring" aria-hidden="true">
+                <div class="xray-core">Rx</div>
+              </div>
+              <p id="processing-title" class="processing-title">Exposición activada...</p>
+              <p id="processing-subtitle" class="processing-subtitle">Procesando imagen...</p>
+              <div class="processing-bar-track">
+                <div id="processing-bar-fill" class="processing-bar-fill"></div>
+              </div>
+              <span id="processing-timer" class="processing-timer">10 s</span>
+            </div>
+          </div>
+
+          <!-- Imagen radiográfica resultante -->
+          <div id="viewer-image-wrap" class="viewer-image-wrap hidden">
+            <div class="radiograph-frame">
+              <img
+                id="radiograph-img"
+                src="Designer (10).png"
+                alt="Radiografía laterolateral derecha de tórax de Aurora"
+                class="radiograph-img"
+              />
+              <!-- Capa de velo / contraste / sobreexposición discreta -->
+              <div id="radiograph-veil" class="radiograph-veil" aria-hidden="true"></div>
+              <!-- Capa de ruido cuántico procedural (sin taint) -->
+              <canvas id="noise-canvas" class="noise-canvas" width="480" height="320" aria-hidden="true"></canvas>
+
+              <!-- Etiqueta DICOM inferior izquierda actualizada con la técnica disparada -->
+              <div id="dicom-params" class="dicom-corner-params">
+                <div>kV: <span id="shot-kv">80</span></div>
+                <div>mAs: <span id="shot-mas">6</span></div>
+                <div class="dicom-sub"><span id="shot-ma">100</span> mA × <span id="shot-time">0,06</span> s</div>
+              </div>
+
+              <!-- Sello discreto de escenario / revisión -->
+              <div id="shot-review-pill" class="shot-review-pill hidden">
+                Revisando intento anterior
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="viewer-footer">
+          <span>Proyección: <strong>Laterolateral derecha (Tórax)</strong></span>
+          <span id="viewer-footer-note">Sin adquisición activa</span>
+        </div>
+      </section>
+
+      <!-- Columna derecha: ZONA 4 (Retroalimentación y Evaluación) -->
+      <section class="card zone-feedback" aria-labelledby="zone4-title">
+        <div class="zone-header">
+          <span class="zone-tag">ZONA 4</span>
+          <h2 id="zone4-title">Retroalimentación y Evaluación</h2>
+        </div>
+
+        <!-- Métricas de sesión -->
+        <div class="session-metrics">
+          <div class="metric-tile">
+            <span class="metric-label">Exposiciones</span>
+            <strong id="metric-exposures" class="metric-value">0</strong>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label">Bienestar</span>
+            <strong id="metric-wellbeing" class="metric-value">100 %</strong>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label">Escenario</span>
+            <strong id="metric-scenario" class="metric-value">— / 9</strong>
+          </div>
+        </div>
+
+        <!-- Estado sin disparos -->
+        <div id="feedback-empty" class="feedback-empty">
+          <p>
+            Aún no se ha realizado ningún disparo. Configura una técnica en la consola para recibir evaluación diagnóstica inmediata.
+          </p>
+          <p class="hint-text">
+            Objetivo: alcanzar el <strong>Escenario 5</strong> (100 % de calidad diagnóstica) con el menor número de exposiciones posible.
+          </p>
+        </div>
+
+        <!-- Panel de resultados del disparo -->
+        <div id="feedback-content" class="feedback-content hidden" aria-live="polite">
+          <!-- Calidad diagnóstica 0-100 % -->
+          <div class="quality-card" id="quality-card">
+            <div class="quality-top">
+              <div>
+                <span class="quality-label">Calidad diagnóstica</span>
+                <div id="scenario-title" class="scenario-title">Escenario 5</div>
+              </div>
+              <div id="quality-score" class="quality-score">100 %</div>
+            </div>
+            <div class="progress-track quality-track">
+              <div id="quality-bar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+            <div class="classification-pills">
+              <span id="pill-kv" class="class-pill">kV: —</span>
+              <span id="pill-mas" class="class-pill">mAs: —</span>
+            </div>
+          </div>
+
+          <!-- Retroalimentación técnica -->
+          <div class="feedback-block">
+            <h3>Retroalimentación técnica</h3>
+            <ul id="feedback-bullets" class="feedback-bullets"></ul>
+          </div>
+
+          <!-- Interpretación -->
+          <div class="feedback-block">
+            <h3>Interpretación</h3>
+            <p id="feedback-interpretation" class="feedback-text"></p>
+          </div>
+
+          <!-- Recomendación -->
+          <div class="feedback-block recommendation-block" id="recommendation-block">
+            <h3>Recomendación</h3>
+            <p id="feedback-recommendation" class="feedback-text"></p>
+          </div>
+        </div>
+
+        <!-- Historial de intentos -->
+        <div class="history-section">
+          <div class="history-header">
+            <h3>Historial de intentos</h3>
+            <span id="history-count" class="history-count">0 disparos</span>
+          </div>
+          <div id="history-list" class="history-list">
+            <p class="history-empty">Tus disparos aparecerán aquí para comparar parámetros y resultados.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal para infografías de apoyo -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Material de apoyo</h2>
+        <button id="modal-close" type="button" class="btn-ghost">Cerrar ✕</button>
+      </div>
+      <div id="modal-warning" class="modal-warning hidden">
+        <p>
+          <strong>Nota pedagógica:</strong> Esta infografía muestra la matriz completa de 9 escenarios y los rangos de referencia. Te recomendamos intentar primero resolver el caso por experimentación antes de consultarla.
+        </p>
+        <button id="btn-reveal-matrix" type="button" class="btn-secondary">Mostrar matriz de referencia</button>
+      </div>
+      <div class="modal-body">
+        <img id="modal-image" src="" alt="" class="modal-image hidden" />
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
